@@ -23,7 +23,7 @@ jobs:
           distribution: temurin
           java-version: 17
 
-      - name: Use the same signing key every build
+      - name: Load the fixed signing key
         run: |
           mkdir -p ~/.android
           base64 -d debug.keystore.b64 > ~/.android/debug.keystore
@@ -31,7 +31,7 @@ jobs:
       - name: Install and create the Android project
         run: |
           mkdir -p www
-          cp index.html www/index.html
+          cp index.html style.css app1.js lic.js app2.js app3.js www/
           npm install
           npx cap add android
           npx cap sync android
@@ -42,9 +42,15 @@ jobs:
           chmod +x gradlew
           ./gradlew assembleDebug
 
+      - name: Sign the APK with the fixed key
+        run: |
+          SDK="${ANDROID_HOME:-/usr/local/lib/android/sdk}"
+          BT=$(ls -d "$SDK"/build-tools/* | sort -V | tail -1)
+          "$BT/apksigner" sign --ks ~/.android/debug.keystore --ks-pass pass:android --key-pass pass:android --ks-key-alias androiddebugkey --out donut4u-tindahan.apk android/app/build/outputs/apk/debug/app-debug.apk
+          "$BT/apksigner" verify --print-certs donut4u-tindahan.apk
+
       - name: Publish the APK
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          cp android/app/build/outputs/apk/debug/app-debug.apk donut4u-tindahan.apk
           gh release create "v${{ github.run_number }}" donut4u-tindahan.apk --title "donut4u Tindahan v${{ github.run_number }}" --notes "Download donut4u-tindahan.apk and install it on your Android phone."

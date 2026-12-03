@@ -53,4 +53,4 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          gh release create "v${{ github.run_number }}" donut4u-tindahan.apk --title "donut4u Tindahan v${{ github.run_number }}" --notes "Download donut4u-tindahan.apk and install it on your Android phone."
+          gh release create "app-${{ github.run_id }}" donut4u-tindahan.apk --title "donut4u Tindahan (build ${{ github.run_number }})" --notes "Download donut4u-tindahan.apk and install it on your Android phone."

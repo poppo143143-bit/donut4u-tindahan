@@ -34,6 +34,7 @@ jobs:
           cp index.html style.css app1.js lic.js app2.js app3.js www/
           npm install
           npx cap add android
+          cp -r icon-res/. android/app/src/main/res/
           npx cap sync android
 
       - name: Build the APK
